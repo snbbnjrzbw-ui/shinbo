@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">INVITATIONS</p>
+    <h1>招待管理</h1>
+  </div>
+</div>
+<%- include('../partials/errors', { errors: errors }) %>
+
+<form class="data-card invite-card row g-3" action="/admin/invitations" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="col-md-7">
+    <label class="form-label" for="email">招待するメールアドレス</label>
+    <input class="form-control" id="email" name="email" type="email" value="<%= old.email || '' %>" placeholder="friend@example.com" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="role">権限</label>
+    <select class="form-select" id="role" name="role">
+      <option value="user" <%= old.role === 'user' ? 'selected' : '' %>>user</option>
+      <option value="admin" <%= old.role === 'admin' ? 'selected' : '' %>>admin</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button class="btn btn-primary w-100" type="submit">招待する</button>
+  </div>
+</form>
+
+<div class="data-card table-responsive mt-4">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>メール</th>
+        <th>権限</th>
+        <th>状態</th>
+        <th>期限</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% invitations.forEach(function(invitation) { %>
+        <tr>
+          <td><%= invitation.email %></td>
+          <td><span class="role-pill <%= invitation.role === 'admin' ? 'admin' : '' %>"><%= invitation.role %></span></td>
+          <td><span class="status-pill <%= invitation.status %>"><%= invitation.status %></span></td>
+          <td><%= invitation.expiresAt.toLocaleDateString('ja-JP') %></td>
+          <td class="text-end">
+            <% if (invitation.status === 'pending') { %>
+              <form class="d-inline" action="/admin/invitations/<%= invitation.id %>/cancel" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-outline-danger" type="submit">無効化</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

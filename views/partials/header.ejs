@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | User Management App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="<%= currentUser ? 'app-body' : 'marketing-body' %>">
+  <nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container">
+      <a class="navbar-brand" href="/users">User Manager</a>
+      <% if (currentUser) { %>
+        <div class="top-shortcuts" aria-label="主要メニュー">
+          <a class="<%= currentPath && currentPath.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard">ダッシュボード</a>
+          <a class="<%= currentPath && currentPath.startsWith('/board') ? 'active' : '' %>" href="/board">投稿</a>
+          <a class="<%= currentPath && currentPath.startsWith('/matching') ? 'active' : '' %>" href="/matching">じょぷこい</a>
+          <a class="<%= currentPath && currentPath.startsWith('/users') ? 'active' : '' %>" href="/users">ユーザー</a>
+        </div>
+      <% } %>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <% if (currentUser) { %>
+            <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/board">Timeline</a></li>
+            <li class="nav-item"><a class="nav-link" href="/matching">じょぷこい</a></li>
+            <li class="nav-item"><a class="nav-link" href="/users">Users</a></li>
+            <% if (currentUser.role === 'admin') { %>
+              <li class="nav-item"><a class="nav-link" href="/departments">Departments</a></li>
+              <li class="nav-item"><a class="nav-link" href="/admin/invitations">Invites</a></li>
+              <li class="nav-item"><a class="nav-link" href="/admin/audit-logs">Logs</a></li>
+            <% } %>
+          <% } %>
+        </ul>
+        <ul class="navbar-nav">
+          <% if (currentUser) { %>
+            <li class="nav-item">
+              <span class="navbar-text me-3"><%= currentUser.name %> / <%= currentUser.role %></span>
+            </li>
+            <li class="nav-item">
+              <form action="/logout" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-ghost btn-sm" type="submit">ログアウト</button>
+              </form>
+            </li>
+          <% } else { %>
+            <li class="nav-item"><a class="nav-link" href="/login">ログイン</a></li>
+            <li class="nav-item"><a class="btn btn-dark btn-sm ms-lg-2" href="/register">無料で始める</a></li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4 app-main">
+    <% if (successMessages && successMessages.length) { %>
+      <% successMessages.forEach(function(message) { %>
+        <div class="alert alert-success"><%= message %></div>
+      <% }) %>
+    <% } %>
+    <% if (errorMessages && errorMessages.length) { %>
+      <% errorMessages.forEach(function(message) { %>
+        <div class="alert alert-danger"><%= message %></div>
+      <% }) %>
+    <% } %>

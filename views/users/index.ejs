@@ -1,0 +1,133 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">USER DIRECTORY</p>
+    <h1>ユーザー一覧</h1>
+  </div>
+  <% if (currentUser.role === 'admin') { %>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="/admin/invitations">ユーザー招待</a>
+      <a class="btn btn-success" href="/users/export/csv">CSV出力</a>
+    </div>
+  <% } %>
+</div>
+
+<div class="metric-grid">
+  <div class="metric-card">
+    <span>Matched users</span>
+    <strong><%= totalUsers %></strong>
+  </div>
+  <div class="metric-card">
+    <span>Departments</span>
+    <strong><%= departments.length %></strong>
+  </div>
+  <div class="metric-card">
+    <span>Your role</span>
+    <strong><%= currentUser.role %></strong>
+  </div>
+</div>
+
+<form class="filter-bar row g-2 mb-4" method="get" action="/users">
+  <div class="col-lg-4 col-md-6">
+    <input class="form-control" name="keyword" value="<%= keyword %>" placeholder="名前・メール・部署で検索">
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <select class="form-select" name="departmentId">
+      <option value="">すべての部署</option>
+      <% departments.forEach(function(department) { %>
+        <option value="<%= department.id %>" <%= String(departmentId) === String(department.id) ? 'selected' : '' %>><%= department.name %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-lg-2 col-md-4">
+    <select class="form-select" name="status">
+      <option value="">すべての状態</option>
+      <% ['active', 'inactive', 'invited', 'suspended'].forEach(function(item) { %>
+        <option value="<%= item %>" <%= status === item ? 'selected' : '' %>><%= item %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-lg-2 col-md-4">
+    <select class="form-select" name="sort">
+      <option value="createdAt" <%= sort === 'createdAt' ? 'selected' : '' %>>作成日順</option>
+      <option value="name" <%= sort === 'name' ? 'selected' : '' %>>名前順</option>
+      <option value="email" <%= sort === 'email' ? 'selected' : '' %>>メール順</option>
+      <option value="role" <%= sort === 'role' ? 'selected' : '' %>>権限順</option>
+      <option value="status" <%= sort === 'status' ? 'selected' : '' %>>状態順</option>
+    </select>
+  </div>
+  <div class="col-lg-1 col-md-4">
+    <select class="form-select" name="order">
+      <option value="desc" <%= order === 'desc' ? 'selected' : '' %>>降順</option>
+      <option value="asc" <%= order === 'asc' ? 'selected' : '' %>>昇順</option>
+    </select>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary w-100" type="submit">検索</button>
+  </div>
+</form>
+
+<div class="data-card table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>名前</th>
+        <th>メールアドレス</th>
+        <th>部署</th>
+        <th>権限</th>
+        <th>状態</th>
+        <th>作成日</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.forEach(function(user) { %>
+        <tr>
+          <td>
+            <div class="user-list-profile">
+              <% if (user.avatarPath) { %>
+                <img src="<%= user.avatarPath %>" alt="<%= user.name %>のアイコン">
+              <% } else { %>
+                <span><%= user.name ? user.name.charAt(0).toUpperCase() : '?' %></span>
+              <% } %>
+              <div>
+                <strong><%= user.name %></strong>
+                <small><%= user.bio ? user.bio.slice(0, 28) : 'プロフィール未設定' %></small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <% if (user.emailPublic || currentUser.role === 'admin' || currentUser.id === user.id) { %>
+              <%= user.email %>
+            <% } else { %>
+              <span class="text-muted">非公開</span>
+            <% } %>
+          </td>
+          <td><%= user.department ? user.department.name : '未設定' %></td>
+          <td><span class="role-pill <%= user.role === 'admin' ? 'admin' : '' %>"><%= user.role %></span></td>
+          <td><span class="status-pill <%= user.status %>"><%= user.status %></span></td>
+          <td><%= user.createdAt.toLocaleDateString('ja-JP') %></td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="/users/<%= user.id %>">詳細</a>
+            <% if (currentUser.role === 'admin' || currentUser.id === user.id) { %>
+              <a class="btn btn-sm btn-outline-secondary" href="/users/<%= user.id %>/edit">編集</a>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    <% for (let i = 1; i <= totalPages; i += 1) { %>
+      <li class="page-item <%= i === page ? 'active' : '' %>">
+        <a class="page-link" href="/users?keyword=<%= encodeURIComponent(keyword) %>&departmentId=<%= departmentId %>&status=<%= status %>&sort=<%= sort %>&order=<%= order %>&page=<%= i %>"><%= i %></a>
+      </li>
+    <% } %>
+  </ul>
+</nav>
+
+<%- include('../partials/footer') %>

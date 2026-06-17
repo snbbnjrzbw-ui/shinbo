@@ -1,0 +1,140 @@
+<%- include('../partials/header') %>
+
+<div class="board-shell">
+  <aside class="board-side board-left">
+    <div class="board-sticky">
+      <p class="eyebrow">TIMELINE</p>
+      <h1>掲示板</h1>
+      <p>社内の近況、ひとこと、相談、共有をゆるく流せる場所です。</p>
+      <a class="board-nav-pill active" href="/board">Home</a>
+      <a class="board-nav-pill" href="/users/<%= currentUser.id %>">My Profile</a>
+      <a class="board-nav-pill" href="/dashboard">Dashboard</a>
+    </div>
+  </aside>
+
+  <section class="board-feed">
+    <div class="tweet-composer">
+      <div class="tweet-avatar">
+        <% if (currentUser.avatarPath) { %>
+          <img src="<%= currentUser.avatarPath %>" alt="<%= currentUser.name %>のアイコン">
+        <% } else { %>
+          <span><%= currentUser.name ? currentUser.name.charAt(0).toUpperCase() : '?' %></span>
+        <% } %>
+      </div>
+      <form class="tweet-form" action="/board/posts?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label class="tweet-prompt" for="tweetContent">今どうしてる？</label>
+        <textarea id="tweetContent" name="content" maxlength="280" rows="3" placeholder="思ったこと、共有したいこと、相談したいことを書いてください。"></textarea>
+        <div class="tweet-preview" id="tweetImagePreview" hidden>
+          <img src="" alt="投稿画像プレビュー">
+          <button type="button" id="tweetImageClear">削除</button>
+        </div>
+        <div class="tweet-actions">
+          <label class="tweet-image-button" for="tweetImage">画像</label>
+          <input class="visually-hidden" id="tweetImage" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+          <span id="tweetCount">0 / 280</span>
+          <button class="btn btn-primary" type="submit">Post</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="feed-tabs">
+      <span class="active">For you</span>
+      <span>Following</span>
+    </div>
+
+    <% if (!posts.length) { %>
+      <div class="empty-timeline">
+        <strong>まだ投稿がありません。</strong>
+        <span>最初のひとことを流してみましょう。</span>
+      </div>
+    <% } %>
+
+    <% posts.forEach(function(post) { %>
+      <article class="tweet-card">
+        <div class="tweet-avatar">
+          <% if (post.author.avatarPath) { %>
+            <img src="<%= post.author.avatarPath %>" alt="<%= post.author.name %>のアイコン">
+          <% } else { %>
+            <span><%= post.author.name ? post.author.name.charAt(0).toUpperCase() : '?' %></span>
+          <% } %>
+        </div>
+        <div class="tweet-body">
+          <div class="tweet-meta">
+            <a href="/users/<%= post.author.id %>"><%= post.author.name %></a>
+            <span>@user<%= post.author.id %></span>
+            <span><%= post.createdAt.toLocaleString('ja-JP') %></span>
+            <% if (post.author.department) { %>
+              <span><%= post.author.department.name %></span>
+            <% } %>
+          </div>
+          <% if (post.content) { %>
+            <p class="tweet-text"><%= post.content %></p>
+          <% } %>
+          <% if (post.imagePath) { %>
+            <img class="tweet-image" src="<%= post.imagePath %>" alt="投稿画像">
+          <% } %>
+
+          <div class="tweet-controls">
+            <button class="tweet-control" type="button" data-reply-toggle="<%= post.id %>">
+              Reply <%= post._count.replies %>
+            </button>
+            <form action="/board/posts/<%= post.id %>/like" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="tweet-control <%= post.likes.length ? 'liked' : '' %>" type="submit">
+                Like <%= post._count.likes %>
+              </button>
+            </form>
+            <% if (post.authorId === currentUser.id || currentUser.role === 'admin') { %>
+              <form action="/board/posts/<%= post.id %>?_method=DELETE" method="post" onsubmit="return confirm('この投稿を削除しますか？');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="tweet-control danger" type="submit">Delete</button>
+              </form>
+            <% } %>
+          </div>
+
+          <form class="reply-form" data-reply-form="<%= post.id %>" action="/board/posts/<%= post.id %>/replies" method="post" hidden>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input name="content" maxlength="160" placeholder="返信を入力">
+            <button type="submit">返信</button>
+          </form>
+
+          <% if (post.replies.length) { %>
+            <div class="reply-list">
+              <% post.replies.forEach(function(reply) { %>
+                <div class="reply-item">
+                  <strong><%= reply.author.name %></strong>
+                  <span><%= reply.content %></span>
+                  <% if (reply.authorId === currentUser.id || currentUser.role === 'admin') { %>
+                    <form action="/board/replies/<%= reply.id %>?_method=DELETE" method="post">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit">削除</button>
+                    </form>
+                  <% } %>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+
+  <aside class="board-side board-right">
+    <div class="board-sticky">
+      <div class="trend-card">
+        <h2>What’s happening</h2>
+        <% popularPosts.forEach(function(post) { %>
+          <a class="trend-item" href="/users/<%= post.author.id %>">
+            <span><%= post.author.name %></span>
+            <strong><%= post.content ? post.content.slice(0, 48) : '画像付き投稿' %></strong>
+            <small><%= post._count.likes %> likes / <%= post._count.replies %> replies</small>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="/js/board.js"></script>
+<%- include('../partials/footer') %>

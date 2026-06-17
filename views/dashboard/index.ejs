@@ -1,0 +1,123 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">OVERVIEW</p>
+    <h1>ダッシュボード</h1>
+  </div>
+  <a class="btn btn-primary" href="/users">ユーザー一覧へ</a>
+</div>
+
+<div class="metric-grid dashboard-metrics">
+  <div class="metric-card accent-pink">
+    <span>Total users</span>
+    <strong><%= stats.totalUsers %></strong>
+  </div>
+  <% statusCards.forEach(function(card) { %>
+    <button class="metric-card status-metric-card <%= card.tone %>" type="button" data-status-card="<%= card.key %>" aria-expanded="false">
+      <span><%= card.label %></span>
+      <strong><%= card.count %></strong>
+      <small>hover / click</small>
+      <div class="metric-popover" aria-hidden="true">
+        <div class="metric-popover-title"><%= card.label %> users</div>
+        <div class="metric-popover-list">
+          <% if (card.users.length) { %>
+            <% card.users.slice(0, 6).forEach(function(user) { %>
+              <div class="status-user-chip">
+                <% if (user.avatarPath) { %>
+                  <img src="<%= user.avatarPath %>" alt="<%= user.name %>のアイコン">
+                <% } else { %>
+                  <span><%= user.name ? user.name.charAt(0).toUpperCase() : '?' %></span>
+                <% } %>
+                <em>
+                  <b><%= user.name %></b>
+                  <i><%= user.department ? user.department.name : '部署未設定' %></i>
+                </em>
+              </div>
+            <% }) %>
+            <% if (card.users.length > 6) { %>
+              <p class="status-more">ほか <%= card.users.length - 6 %>人</p>
+            <% } %>
+          <% } else { %>
+            <p class="empty-mini">この状態のユーザーはいません。</p>
+          <% } %>
+        </div>
+      </div>
+    </button>
+  <% }) %>
+  <div class="metric-card accent-dark">
+    <span>Admin</span>
+    <strong><%= stats.adminUsers %></strong>
+  </div>
+</div>
+
+<section class="status-detail-panel" id="statusDetailPanel" hidden>
+  <div class="section-title">
+    <h2 id="statusDetailTitle">状態の詳細</h2>
+    <button class="btn btn-sm btn-outline-secondary" type="button" id="statusDetailClose">閉じる</button>
+  </div>
+  <div class="status-detail-list" id="statusDetailList"></div>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="data-card">
+      <div class="section-title">
+        <h2>最近登録されたユーザー</h2>
+        <a href="/users">すべて見る</a>
+      </div>
+      <div class="mini-feed">
+        <% recentUsers.forEach(function(user) { %>
+          <a class="mini-feed-item" href="/users/<%= user.id %>">
+            <% if (user.avatarPath) { %>
+              <img src="<%= user.avatarPath %>" alt="<%= user.name %>のアイコン">
+            <% } else { %>
+              <span><%= user.name ? user.name.charAt(0).toUpperCase() : '?' %></span>
+            <% } %>
+            <div>
+              <strong><%= user.name %></strong>
+              <small><%= user.department ? user.department.name : '部署未設定' %> / <%= user.status %></small>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="data-card">
+      <div class="section-title">
+        <h2>部署ごとの人数</h2>
+        <a href="/departments">管理</a>
+      </div>
+      <div class="department-mini-grid">
+        <% departmentCards.forEach(function(department) { %>
+          <div class="department-mini-card">
+            <strong><%= department.name %></strong>
+            <span><%= department._count.users %>人</span>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  </div>
+</div>
+
+<% if (currentUser.role === 'admin') { %>
+  <section class="data-card mt-4">
+    <div class="section-title">
+      <h2>最近の操作ログ</h2>
+      <a href="/admin/audit-logs">すべて見る</a>
+    </div>
+    <div class="audit-list">
+      <% recentLogs.forEach(function(log) { %>
+        <div class="audit-row">
+          <span><%= log.action %></span>
+          <strong><%= log.actorEmail || 'system' %></strong>
+          <small><%= log.createdAt.toLocaleString('ja-JP') %></small>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
+
+<script src="/js/dashboard-status.js"></script>
+<%- include('../partials/footer') %>

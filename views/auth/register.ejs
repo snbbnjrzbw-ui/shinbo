@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<div class="auth-box wide elevated">
+  <h1 class="h3 mb-3">ユーザー登録</h1>
+  <%- include('../partials/errors', { errors: errors }) %>
+  <form action="/register" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="name">名前</label>
+        <input class="form-control" id="name" name="name" value="<%= old.name || '' %>" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="email">メールアドレス</label>
+        <input class="form-control" id="email" name="email" type="email" value="<%= old.email || '' %>" required>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="password">パスワード</label>
+        <input class="form-control" id="password" name="password" type="password" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="passwordConfirm">確認用パスワード</label>
+        <input class="form-control" id="passwordConfirm" name="passwordConfirm" type="password" required>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="departmentId">部署</label>
+        <select class="form-select" id="departmentId" name="departmentId">
+          <option value="">未設定</option>
+          <% departments.forEach(function(department) { %>
+            <option value="<%= department.id %>" <%= String(old.departmentId || '') === String(department.id) ? 'selected' : '' %>><%= department.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="newDepartmentName">新しい部署を作る</label>
+        <input class="form-control" id="newDepartmentName" name="newDepartmentName" value="<%= old.newDepartmentName || '' %>" placeholder="例：開発部">
+        <div class="form-text">入力した場合は、選択した部署よりこちらを使います。</div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="favoriteColor">好きなカラー</label>
+        <input class="form-control form-control-color" id="favoriteColor" name="favoriteColor" type="color" value="<%= old.favoriteColor || '#0d6efd' %>">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="bio">自己紹介</label>
+      <textarea class="form-control" id="bio" name="bio" rows="4"><%= old.bio || '' %></textarea>
+    </div>
+    <button class="btn btn-primary px-4" type="submit">登録する</button>
+    <a class="btn btn-link" href="/login">ログインへ</a>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,128 @@
+<%- include('../partials/header') %>
+
+<div class="matching-shell">
+  <section class="matching-hero">
+    <p class="eyebrow">JOPUKOI</p>
+    <h1>じょぷこい</h1>
+    <p>恋愛っぽく、趣味やラブ傾向を見ながら気になる人にいいねできます。相互いいねでマッチです。</p>
+  </section>
+
+  <section class="matching-board">
+    <div class="matching-main-card">
+      <div class="section-title">
+        <h2>おすすめ</h2>
+        <span><%= candidates.length %> people</span>
+      </div>
+
+      <% if (!candidates.length) { %>
+        <div class="empty-match">
+          <strong>今見られる候補がありません。</strong>
+          <span>新しいユーザーが増えるか、プロフィール公開の人が増えるとここに表示されます。</span>
+        </div>
+      <% } %>
+
+      <div class="match-card-grid">
+        <% candidates.forEach(function(user) { %>
+          <article class="match-card">
+            <div class="match-cover" style="background:<%= user.favoriteColor || '#f1efe9' %>"></div>
+            <div class="match-avatar">
+              <% if (user.avatarPath) { %>
+                <img src="<%= user.avatarPath %>" alt="<%= user.name %>のアイコン">
+              <% } else { %>
+                <span><%= user.name ? user.name.charAt(0).toUpperCase() : '?' %></span>
+              <% } %>
+            </div>
+            <div class="match-info">
+              <h2><%= user.name %></h2>
+              <p><%= user.department ? user.department.name : '部署未設定' %></p>
+              <span><%= user.bio || '自己紹介はまだありません。' %></span>
+              <div class="love-tags">
+                <b>Love</b>
+                <em><%= user.matchProfile && user.matchProfile.loveStyle ? user.matchProfile.loveStyle : 'まだ未設定' %></em>
+              </div>
+              <div class="love-tags">
+                <b>趣味</b>
+                <em><%= user.matchProfile && user.matchProfile.hobbies ? user.matchProfile.hobbies : 'まだ未設定' %></em>
+              </div>
+              <div class="love-tags">
+                <b>理想</b>
+                <em><%= user.matchProfile && user.matchProfile.idealDate ? user.matchProfile.idealDate : 'まだ未設定' %></em>
+              </div>
+            </div>
+            <div class="match-actions">
+              <form action="/matching/<%= user.id %>/action" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="pass">
+                <button class="match-pass" type="submit">Nope</button>
+              </form>
+              <form action="/matching/<%= user.id %>/action" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="action" value="like">
+                <button class="match-like" type="submit">Love</button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+
+    <aside class="matching-side-card">
+      <div class="section-title">
+        <h2>My じょぷこい</h2>
+        <span>profile</span>
+      </div>
+      <form class="jopukoi-form" action="/matching/profile" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>
+          <span>ラブ傾向</span>
+          <input name="loveStyle" value="<%= myProfile && myProfile.loveStyle ? myProfile.loveStyle : '' %>" maxlength="80" placeholder="例：ゆっくり仲良くなりたい">
+        </label>
+        <label>
+          <span>趣味</span>
+          <input name="hobbies" value="<%= myProfile && myProfile.hobbies ? myProfile.hobbies : '' %>" maxlength="120" placeholder="例：カフェ、音楽、映画">
+        </label>
+        <label>
+          <span>理想のデート</span>
+          <input name="idealDate" value="<%= myProfile && myProfile.idealDate ? myProfile.idealDate : '' %>" maxlength="120" placeholder="例：夜散歩して甘いもの">
+        </label>
+        <label>
+          <span>探している関係</span>
+          <input name="lookingFor" value="<%= myProfile && myProfile.lookingFor ? myProfile.lookingFor : '' %>" maxlength="80" placeholder="例：恋人 / まずは友達から">
+        </label>
+        <div class="form-check form-switch">
+          <input class="form-check-input" id="jopukoiActive" name="active" type="checkbox" <%= !myProfile || myProfile.active ? 'checked' : '' %>>
+          <label class="form-check-label" for="jopukoiActive">じょぷこいに表示する</label>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">保存</button>
+      </form>
+
+      <div class="section-title">
+        <h2>マッチ済み</h2>
+        <span><%= matches.length %> matches</span>
+      </div>
+      <% if (!matches.length) { %>
+        <div class="empty-match compact">
+          <strong>まだマッチはありません。</strong>
+          <span>相互いいねになるとここに出ます。</span>
+        </div>
+      <% } %>
+      <div class="matched-list">
+        <% matches.forEach(function(user) { %>
+          <a class="matched-item" href="/users/<%= user.id %>">
+            <% if (user.avatarPath) { %>
+              <img src="<%= user.avatarPath %>" alt="<%= user.name %>のアイコン">
+            <% } else { %>
+              <span><%= user.name ? user.name.charAt(0).toUpperCase() : '?' %></span>
+            <% } %>
+            <div>
+              <strong><%= user.name %></strong>
+              <small><%= user.matchProfile && user.matchProfile.hobbies ? user.matchProfile.hobbies : (user.department ? user.department.name : '部署未設定') %></small>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

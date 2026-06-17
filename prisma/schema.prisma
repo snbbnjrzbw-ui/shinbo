@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum UserStatus {
+  active
+  inactive
+  invited
+  suspended
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  expired
+}
+
+enum MatchActionType {
+  like
+  pass
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               Role      @default(user)
+  status             UserStatus @default(active)
+  profilePublic      Boolean   @default(true)
+  emailPublic        Boolean   @default(false)
+  bio                String?
+  favoriteColor      String?
+  avatarPath         String?
+  resetToken         String?   @unique
+  resetTokenExpires  DateTime?
+  departmentId       Int?
+  department         Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  boardPosts         BoardPost[]
+  boardReplies       BoardReply[]
+  boardLikes         BoardLike[]
+  matchActions       MatchAction[] @relation("MatchActor")
+  receivedMatchActions MatchAction[] @relation("MatchTarget")
+  matchProfile       MatchProfile?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Invitation {
+  id             Int              @id @default(autoincrement())
+  email          String
+  token          String           @unique
+  role           Role             @default(user)
+  status         InvitationStatus @default(pending)
+  expiresAt      DateTime
+  invitedById    Int?
+  acceptedUserId Int?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  actorId     Int?
+  actorEmail  String?
+  action      String
+  targetType  String?
+  targetId    Int?
+  detail      String?
+  createdAt   DateTime @default(now())
+}
+
+model BoardPost {
+  id        Int          @id @default(autoincrement())
+  content   String
+  imagePath String?
+  authorId  Int
+  author    User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies   BoardReply[]
+  likes     BoardLike[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model BoardReply {
+  id        Int       @id @default(autoincrement())
+  content   String
+  postId    Int
+  authorId  Int
+  post      BoardPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model BoardLike {
+  id        Int       @id @default(autoincrement())
+  postId    Int
+  authorId  Int
+  post      BoardPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@unique([postId, authorId])
+}
+
+model MatchAction {
+  id        Int             @id @default(autoincrement())
+  actorId   Int
+  targetId  Int
+  action    MatchActionType
+  actor     User            @relation("MatchActor", fields: [actorId], references: [id], onDelete: Cascade)
+  target    User            @relation("MatchTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([actorId, targetId])
+}
+
+model MatchProfile {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  loveStyle String?
+  hobbies   String?
+  idealDate String?
+  lookingFor String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

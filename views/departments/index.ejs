@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">DEPARTMENTS</p>
+    <h1>部署管理</h1>
+  </div>
+</div>
+<%- include('../partials/errors', { errors: errors }) %>
+
+<div class="department-summary-grid mb-4">
+  <% departments.forEach(function(department) { %>
+    <div class="department-summary-card">
+      <span><%= department.name %></span>
+      <strong><%= department._count.users %>人</strong>
+    </div>
+  <% }) %>
+</div>
+
+<form class="filter-bar row g-2 mb-4" action="/departments" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="col-md-10">
+    <input class="form-control" name="name" value="<%= old.name || '' %>" placeholder="部署名">
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary w-100" type="submit">追加</button>
+  </div>
+</form>
+
+<div class="data-card table-responsive">
+<table class="table table-striped align-middle mb-0">
+  <thead>
+    <tr>
+      <th>部署名</th>
+      <th>所属人数</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% departments.forEach(function(department) { %>
+      <tr>
+        <td><%= department.name %></td>
+        <td><%= department._count.users %></td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-primary" href="/departments/<%= department.id %>/edit">編集</a>
+          <form class="d-inline" action="/departments/<%= department.id %>?_method=DELETE" method="post" onsubmit="return confirm('部署を削除しますか？所属ユーザーは未設定になります。');">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-sm btn-outline-danger" type="submit">削除</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+
+<%- include('../partials/footer') %>

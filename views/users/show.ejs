@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">PROFILE</p>
+    <h1>ユーザー詳細</h1>
+  </div>
+  <div>
+    <% if (currentUser.role === 'admin' || currentUser.id === user.id) { %>
+      <a class="btn btn-primary" href="/users/<%= user.id %>/edit">編集</a>
+    <% } %>
+    <a class="btn btn-outline-secondary" href="/users">一覧へ</a>
+  </div>
+</div>
+
+<div class="profile-layout data-card">
+  <% const canViewPrivate = currentUser.role === 'admin' || currentUser.id === user.id; %>
+  <div>
+    <% if (user.avatarPath) { %>
+      <img class="avatar-large" src="<%= user.avatarPath %>" alt="ユーザーアイコン">
+    <% } else { %>
+      <div class="avatar-placeholder">No Image</div>
+    <% } %>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <tr><th>名前</th><td><%= user.name %></td></tr>
+      <tr>
+        <th>メール</th>
+        <td>
+          <% if (user.emailPublic || canViewPrivate) { %>
+            <%= user.email %>
+          <% } else { %>
+            非公開
+          <% } %>
+        </td>
+      </tr>
+      <tr><th>部署</th><td><%= user.department ? user.department.name : '未設定' %></td></tr>
+      <tr><th>権限</th><td><span class="role-pill <%= user.role === 'admin' ? 'admin' : '' %>"><%= user.role %></span></td></tr>
+      <tr><th>ステータス</th><td><span class="status-pill <%= user.status %>"><%= user.status %></span></td></tr>
+      <tr><th>プロフィール公開</th><td><%= user.profilePublic ? '公開' : '非公開' %></td></tr>
+      <tr><th>メール公開</th><td><%= user.emailPublic ? '公開' : '非公開' %></td></tr>
+      <tr>
+        <th>好きなカラー</th>
+        <td>
+          <% if (user.favoriteColor) { %>
+            <span class="color-dot" style="background:<%= user.favoriteColor %>"></span><%= user.favoriteColor %>
+          <% } else { %>
+            未設定
+          <% } %>
+        </td>
+      </tr>
+      <tr><th>自己紹介</th><td><%= user.bio || '未設定' %></td></tr>
+      <tr><th>作成日</th><td><%= user.createdAt.toLocaleString('ja-JP') %></td></tr>
+    </table>
+  </div>
+</div>
+
+<% if (currentUser.role === 'admin' && currentUser.id !== user.id) { %>
+  <form class="mt-4" action="/users/<%= user.id %>?_method=DELETE" method="post" onsubmit="return confirm('本当に削除しますか？');">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-danger" type="submit">このユーザーを削除</button>
+  </form>
+<% } %>
+
+<%- include('../partials/footer') %>
